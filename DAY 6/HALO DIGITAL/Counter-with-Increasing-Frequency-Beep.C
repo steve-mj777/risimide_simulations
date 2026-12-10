@@ -9,21 +9,24 @@
 
 void fw_main(void)
 {
-    int i = 0, ones = 0, tens = 0, d = 0;
-    int frequency_hz = 540;
+    int i = 0, ones = 0, tens = 0, d = 0, step = 0;
     int duty_percent = 50;
-    int period_counts = 40000000 / frequency_hz;
-    int duty_counts = period_counts * duty_percent / 100;
-
+    int low_freq = 500;
+    int high_freq = 2000;
+    int frequency_hz = low_freq;
     WRITE_REGISTER(GPIO_DIR, 0xFF);
-    WRITE_REGISTER(PWM_PERIOD, period_counts);
-    WRITE_REGISTER(PWM_DUTY, 0);
-
+    
     while (i < 100)
     {
         ones = i % 10;
         tens = i / 10;
-
+        step = (high_freq - low_freq) / 100;
+        frequency_hz = frequency_hz + step;
+        int period_counts = 40000000 / frequency_hz;
+        int duty_counts = period_counts * duty_percent / 100;
+        
+        WRITE_REGISTER(PWM_PERIOD, period_counts);
+        
         WRITE_REGISTER(GPIO_OUT, (ones << 4) | tens);
         WRITE_REGISTER(PWM_DUTY, duty_counts);
         delay_us(100);
